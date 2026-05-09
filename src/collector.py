@@ -67,7 +67,7 @@ def _collect_web(url: str, name: str) -> RawContent:
 
     text = soup.get_text(separator="\n", strip=True)
     lines = [line for line in text.splitlines() if line.strip()]
-    cleaned = "\n".join(lines[:300])
+    cleaned = "\n".join(lines[:600])
 
     return RawContent(
         source_name=name,

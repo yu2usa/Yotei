@@ -7,7 +7,7 @@ from google import genai
 
 from .collector import RawContent
 
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-2.0-flash-lite"
 RATE_LIMIT_SLEEP = 4  # 無料枠: 15 req/min → 4秒待機
 
 
@@ -59,7 +59,7 @@ def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
         if not text.strip():
             continue
 
-        prompt = EXTRACT_PROMPT.format(text=text[:4000], year=current_year)
+        prompt = EXTRACT_PROMPT.format(text=text[:8000], year=current_year)
 
         try:
             response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt)
