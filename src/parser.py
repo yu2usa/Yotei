@@ -3,7 +3,7 @@ import json
 import time
 from dataclasses import dataclass
 
-import google.generativeai as genai
+from google import genai
 
 from .collector import RawContent
 
@@ -50,8 +50,7 @@ EXTRACT_PROMPT = """
 
 
 def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(GEMINI_MODEL)
+    client = genai.Client(api_key=api_key)
 
     all_events: list[Event] = []
 
@@ -63,7 +62,7 @@ def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
         prompt = EXTRACT_PROMPT.format(text=text[:4000], year=current_year)
 
         try:
-            response = model.generate_content(prompt)
+            response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt)
             events = _parse_response(response.text, raw.source_name, entry.get("link", raw.source_url))
             all_events.extend(events)
         except Exception as e:
