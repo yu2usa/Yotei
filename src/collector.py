@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; EventCollector/1.0)"
 }
-TIMEOUT = 15
+TIMEOUT = 20
 
 
 @dataclass
@@ -22,7 +22,6 @@ def collect(source: dict) -> RawContent | None:
     name: str = source.get("名称", url)
     source_type: str = source.get("タイプ", "web").lower().strip()
 
-    print(f"[collector] source dict: {source}")
     print(f"[collector] 判定タイプ: '{source_type}' / URL: '{url}'")
 
     try:
@@ -32,6 +31,8 @@ def collect(source: dict) -> RawContent | None:
                 return result
             print(f"[collector] RSS エントリ0件のためwebにフォールバック: {name}")
             return _collect_web(url, name)
+        elif source_type == "js":
+            return _collect_js(url, name)
         else:
             return _collect_web(url, name)
     except Exception as e:
@@ -73,5 +74,31 @@ def _collect_web(url: str, name: str) -> RawContent:
         source_name=name,
         source_url=url,
         source_type="web",
+        entries=[{"text": cleaned, "link": url}],
+    )
+
+
+def _collect_js(url: str, name: str) -> RawContent:
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        html = page.content()
+        browser.close()
+
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "nav", "footer", "header"]):
+        tag.decompose()
+
+    text = soup.get_text(separator="\n", strip=True)
+    lines = [line for line in text.splitlines() if line.strip()]
+    cleaned = "\n".join(lines[:600])
+
+    return RawContent(
+        source_name=name,
+        source_url=url,
+        source_type="js",
         entries=[{"text": cleaned, "link": url}],
     )

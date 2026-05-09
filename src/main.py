@@ -42,7 +42,7 @@ def main():
 
         print(f"[main] 取得エントリ数: {len(raw.entries)}")
         for i, entry in enumerate(raw.entries):
-            preview = (entry.get("text") or entry.get("summary") or entry.get("title") or "")[:300]
+            preview = (entry.get("text") or entry.get("summary") or entry.get("title") or "")[:800]
             print(f"[main] エントリ{i+1} プレビュー:\n{preview}\n---")
 
         events = parse(raw, gemini_api_key, current_year)
