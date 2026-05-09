@@ -14,13 +14,15 @@ load_dotenv()
 
 
 def main():
-    gemini_api_key = _require_env("GEMINI_API_KEY")
-    spreadsheet_id = _require_env("SPREADSHEET_ID")
-    calendar_id = _require_env("CALENDAR_ID")
+    gemini_api_key = _require_env("GEMINI_API_KEY").strip()
+    spreadsheet_id = _require_env("SPREADSHEET_ID").strip()
+    calendar_id = _require_env("CALENDAR_ID").strip()
     service_account_info = _load_service_account()
 
     sheets = SheetsManager(service_account_info, spreadsheet_id)
+    from .calendar_sync import diagnose
     cal_service = get_service(service_account_info)
+    diagnose(cal_service)
     current_year = datetime.now().year
 
     sources = sheets.get_sources()

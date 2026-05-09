@@ -11,7 +11,19 @@ def get_service(service_account_info: dict):
     return build("calendar", "v3", credentials=creds)
 
 
+def diagnose(service):
+    try:
+        result = service.calendarList().list().execute()
+        items = result.get("items", [])
+        print(f"[calendar_sync] サービスアカウントがアクセスできるカレンダー一覧 ({len(items)}件):")
+        for item in items:
+            print(f"  - {item.get('summary', '(no title)')} | {item.get('id')}")
+    except Exception as e:
+        print(f"[calendar_sync] カレンダー一覧取得エラー: {e}")
+
+
 def register_event(service, calendar_id: str, event: Event) -> str | None:
+    print(f"[calendar_sync] 使用するcalendar_id: '{calendar_id}'")
     body = _build_event_body(event)
     try:
         result = service.events().insert(calendarId=calendar_id, body=body).execute()
