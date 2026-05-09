@@ -50,7 +50,7 @@ class SheetsManager:
 
     def add_log(self, source_name: str, fetched: int, registered: int, skipped: int, status: str, message: str = ""):
         ws = self.spreadsheet.worksheet(LOGS_SHEET)
-        ws.append_row([
+        ws.insert_row([
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             source_name,
             fetched,
@@ -58,4 +58,4 @@ class SheetsManager:
             skipped,
             status,
             message,
-        ])
+        ], index=2)
