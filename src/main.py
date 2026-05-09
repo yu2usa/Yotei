@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 
 from .calendar_sync import get_service, register_event
 from .collector import collect
-from .parser import parse
+from .notifier import notify_events
+from .parser import Event, parse
 from .sheets import SheetsManager
 
 load_dotenv()
@@ -17,6 +18,8 @@ def main():
     gemini_api_key = _require_env("GEMINI_API_KEY").strip()
     spreadsheet_id = _require_env("SPREADSHEET_ID").strip()
     calendar_id = _require_env("CALENDAR_ID").strip()
+    discord_bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    discord_channel_id = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
     service_account_info = _load_service_account()
 
     sheets = SheetsManager(service_account_info, spreadsheet_id)
@@ -46,6 +49,7 @@ def main():
 
         registered = 0
         skipped = 0
+        newly_registered: list[Event] = []
 
         for event in events:
             if event.event_id in cached_ids:
@@ -62,10 +66,14 @@ def main():
                     calendar_event_id,
                 )
                 cached_ids.add(event.event_id)
+                newly_registered.append(event)
                 registered += 1
                 print(f"[main] 登録: {event.title} ({event.start_datetime[:10]})")
             else:
                 skipped += 1
+
+        if newly_registered and discord_bot_token and discord_channel_id:
+            notify_events(discord_bot_token, discord_channel_id, newly_registered)
 
         sheets.add_log(source_name, len(events), registered, skipped, "OK")
         print(f"[main] 完了: 登録={registered} スキップ={skipped}")
