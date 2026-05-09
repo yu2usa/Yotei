@@ -7,8 +7,8 @@ from google import genai
 
 from .collector import RawContent
 
-GEMINI_MODEL = "gemini-2.0-flash-lite"
-RATE_LIMIT_SLEEP = 4  # 無料枠: 15 req/min → 4秒待機
+GEMINI_MODEL = "gemini-2.5-flash"
+RATE_LIMIT_SLEEP = 4  # 無料枠: 10 req/min → 4秒待機
 
 
 @dataclass
@@ -23,10 +23,9 @@ class Event:
     source_name: str
 
 
-EXTRACT_PROMPT = """
-以下のテキストから、イベント・説明会・セミナー・ワークショップ等の予定情報を全て抽出してください。
+EXTRACT_PROMPT = """以下のテキストから、イベント・説明会・セミナー・ワークショップ・コンテスト等の予定情報を全て抽出してください。
 
-【出力形式】JSON配列のみを返してください（説明文は不要）。
+【出力形式】JSON配列のみを返してください（前後の説明文は不要）。
 [
   {{
     "title": "イベントタイトル",
@@ -39,19 +38,20 @@ EXTRACT_PROMPT = """
 ]
 
 【ルール】
-- 今後開催される予定のイベントのみ抽出
+- 今後開催される予定のイベントのみ抽出（今日は{year}年{month}月{day}日）
 - イベントが見つからない場合は空配列 [] を返す
 - 日時が全く不明なものは除外
-- start_datetimeの年が不明な場合は今年（{year}年）と判断
+- start_datetimeの年が不明な場合は{year}年と判断
 
 【テキスト】
-{text}
-"""
+{text}"""
 
 
 def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
-    client = genai.Client(api_key=api_key)
+    from datetime import date
+    today = date.today()
 
+    client = genai.Client(api_key=api_key)
     all_events: list[Event] = []
 
     for entry in raw.entries:
@@ -59,7 +59,12 @@ def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
         if not text.strip():
             continue
 
-        prompt = EXTRACT_PROMPT.format(text=text[:8000], year=current_year)
+        prompt = EXTRACT_PROMPT.format(
+            text=text[:8000],
+            year=today.year,
+            month=today.month,
+            day=today.day,
+        )
 
         try:
             response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt)
