@@ -7,7 +7,7 @@ from google import genai
 
 from .collector import RawContent
 
-GEMINI_MODEL = "gemini-1.5-flash"
+GEMINI_MODEL = "gemini-2.0-flash"
 RATE_LIMIT_SLEEP = 4  # 無料枠: 15 req/min → 4秒待機
 
 
