@@ -22,18 +22,29 @@ def collect(source: dict) -> RawContent | None:
     name: str = source.get("名称", url)
     source_type: str = source.get("タイプ", "web").lower().strip()
 
+    print(f"[collector] source dict: {source}")
+    print(f"[collector] 判定タイプ: '{source_type}' / URL: '{url}'")
+
     try:
         if source_type == "rss":
-            return _collect_rss(url, name)
+            result = _collect_rss(url, name)
+            if result.entries:
+                return result
+            print(f"[collector] RSS エントリ0件のためwebにフォールバック: {name}")
+            return _collect_web(url, name)
         else:
             return _collect_web(url, name)
     except Exception as e:
+        import traceback
         print(f"[collector] ERROR {name}: {e}")
+        print(traceback.format_exc())
         return None
 
 
 def _collect_rss(url: str, name: str) -> RawContent:
     feed = feedparser.parse(url)
+    if feed.bozo and not feed.entries:
+        print(f"[collector] RSS解析失敗 ({feed.bozo_exception}): {name}")
     entries = []
     for entry in feed.entries:
         entries.append({
