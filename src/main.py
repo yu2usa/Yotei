@@ -19,6 +19,7 @@ def main():
     calendar_id = _require_env("CALENDAR_ID").strip()
     service_account_info = _load_service_account()
 
+    print(f"[main] サービスアカウント: {service_account_info.get('client_email', '不明')}")
     sheets = SheetsManager(service_account_info, spreadsheet_id)
     from .calendar_sync import diagnose
     cal_service = get_service(service_account_info)
