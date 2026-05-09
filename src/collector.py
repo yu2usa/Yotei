@@ -22,7 +22,7 @@ def collect(source: dict) -> RawContent | None:
     name: str = source.get("名称", url)
     source_type: str = source.get("タイプ", "web").lower().strip()
 
-    print(f"[collector] 判定タイプ: '{source_type}' / URL: '{url}'")
+    print(f"[collector] {name}: タイプ={source_type}")
 
     try:
         if source_type == "rss":
@@ -36,9 +36,7 @@ def collect(source: dict) -> RawContent | None:
         else:
             return _collect_web(url, name)
     except Exception as e:
-        import traceback
         print(f"[collector] ERROR {name}: {e}")
-        print(traceback.format_exc())
         return None
 
 
