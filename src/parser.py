@@ -66,8 +66,10 @@ def parse(raw: RawContent, api_key: str, current_year: int) -> list[Event]:
             day=today.day,
         )
 
+        print(f"[parser] Geminiに渡すテキスト(先頭500文字):\n{text[:500]}\n---")
         try:
             response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+            print(f"[parser] Geminiレスポンス:\n{response.text}\n---")
             events = _parse_response(response.text, raw.source_name, entry.get("link", raw.source_url))
             all_events.extend(events)
         except Exception as e:
