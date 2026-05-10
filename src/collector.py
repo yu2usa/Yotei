@@ -7,6 +7,7 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; EventCollector/1.0)"
 }
 TIMEOUT = 20
+WEB_FALLBACK_THRESHOLD = 200  # web取得テキストがこの文字数未満ならjsにフォールバック
 
 
 @dataclass
@@ -34,7 +35,12 @@ def collect(source: dict) -> RawContent | None:
         elif source_type == "js":
             return _collect_js(url, name)
         else:
-            return _collect_web(url, name)
+            result = _collect_web(url, name)
+            text = result.entries[0].get("text", "") if result.entries else ""
+            if len(text) < WEB_FALLBACK_THRESHOLD:
+                print(f"[collector] webの取得文字数が少ないためjsにフォールバック: {name} ({len(text)}文字)")
+                return _collect_js(url, name)
+            return result
     except Exception as e:
         print(f"[collector] ERROR {name}: {e}")
         return None
